@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chess Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="hidden">
+  <div id="topbar">
+    <span>Player: <strong id="player-name"></strong></span>
+    <button id="logout" type="button">Log out</button>
+  </div>
+
+  <h1>Chess Game</h1>
+  <h2 id="turn">White's turn</h2>
+  <h3 id="status"></h3>
+
+  <div id="controls">
+    <label>
+      Mode:
+      <select id="mode">
+        <option value="computer">Vs Computer (you are White)</option>
+        <option value="two">Two players</option>
+      </select>
+    </label>
+    <label>
+      Level:
+      <select id="level">
+        <option value="1">Easy</option>
+        <option value="2" selected>Medium</option>
+        <option value="3">Hard</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="clock-black" class="clock"></div>
+  <div id="board"></div>
+  <div id="clock-white" class="clock"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="session.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

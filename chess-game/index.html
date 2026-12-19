@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="game-panel">
+      <header class="topbar">
+        <button class="icon-button" id="menuButton" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand">
+          <div class="brand-mark">♞</div>
+          <span>CHESS</span>
+        </div>
+        <button class="icon-button" id="settingsButton" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Zm7.4-3.4c.04-.36.04-.74 0-1.1l2-1.55-2-3.45-2.48 1a7.9 7.9 0 0 0-1.92-1.1L14.65 3h-4.3L9.98 6a7.9 7.9 0 0 0-1.92 1.1l-2.48-1-2 3.45 2 1.55a8.4 8.4 0 0 0 0 1.1l-2 1.55 2 3.45 2.48-1a7.9 7.9 0 0 0 1.92 1.1l.37 3h4.3l.37-3a7.9 7.9 0 0 0 1.92-1.1l2.48 1 2-3.45-2.02-1.55Z"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="players">
+        <div class="player player-black">
+          <div class="avatar">C</div>
+          <div class="player-info">
+            <strong>Computer</strong>
+            <span id="blackStatus">Black</span>
+          </div>
+          <div class="clock" id="blackClock">10:00</div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+        </div>
+
+        <div class="player player-white">
+          <div class="avatar avatar-light">Y</div>
+          <div class="player-info">
+            <strong>You</strong>
+            <span id="whiteStatus">White</span>
+          </div>
+          <div class="clock active" id="whiteClock">10:00</div>
+        </div>
+      </div>
+
+      <footer class="controls">
+        <button class="control-button" id="undoButton" aria-label="Undo move">
+          <svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5.5 7.5A8 8 0 1 1 4 16"/></svg>
+          <span>Undo</span>
+        </button>
+        <button class="control-button primary" id="newGameButton">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New game</span>
+        </button>
+        <button class="control-button" id="flipButton" aria-label="Flip board">
+          <svg viewBox="0 0 24 24"><path d="m7 7-4 4 4 4M3 11h13M17 17l4-4-4-4m4 4H8"/></svg>
+          <span>Flip</span>
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="promotionModal" hidden>
+    <div class="modal">
+      <h2>Promote pawn</h2>
+      <div class="promotion-options" id="promotionOptions"></div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
