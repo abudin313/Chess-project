@@ -144,24 +144,12 @@ function isValidMove(fromRow, fromCol, toRow, toCol) {
 
   const type = piece.toLowerCase();
 
-  if (type === "p") {
-    return isValidPawnMove(fromRow, fromCol, toRow, toCol);
-  }
-  if (type === "r") {
-    return isValidRookMove(fromRow, fromCol, toRow, toCol);
-  }
-  if (type === "b") {
-    return isValidBishopMove(fromRow, fromCol, toRow, toCol);
-  }
-  if (type === "q") {
-    return isValidQueenMove(fromRow, fromCol, toRow, toCol);
-  }
-  if (type === "n") {
-    return isValidKnightMove(fromRow, fromCol, toRow, toCol);
-  }
-  if (type === "k") {
-    return isValidKingMove(fromRow, fromCol, toRow, toCol);
-  }
+  if (type === "p") return isValidPawnMove(fromRow, fromCol, toRow, toCol);
+  if (type === "r") return isValidRookMove(fromRow, fromCol, toRow, toCol);
+  if (type === "b") return isValidBishopMove(fromRow, fromCol, toRow, toCol);
+  if (type === "q") return isValidQueenMove(fromRow, fromCol, toRow, toCol);
+  if (type === "n") return isValidKnightMove(fromRow, fromCol, toRow, toCol);
+  if (type === "k") return isValidKingMove(fromRow, fromCol, toRow, toCol);
 
   return false;
 }
@@ -227,21 +215,7 @@ function isLegalMove(fromRow, fromCol, toRow, toCol) {
 
 // Does this side have at least one legal move anywhere on the board?
 function hasAnyLegalMove(white) {
-  for (let fromRow = 0; fromRow < 8; fromRow++) {
-    for (let fromCol = 0; fromCol < 8; fromCol++) {
-      const piece = position[fromRow][fromCol];
-      if (piece === "" || isWhite(piece) !== white) continue;
-
-      for (let toRow = 0; toRow < 8; toRow++) {
-        for (let toCol = 0; toCol < 8; toCol++) {
-          if (isLegalMove(fromRow, fromCol, toRow, toCol)) {
-            return true;
-          }
-        }
-      }
-    }
-  }
-  return false;
+  return getAllLegalMoves(white).length > 0;
 }
 
 // Show "Check!", "Checkmate!" or "Stalemate!" for the side to move
@@ -310,7 +284,7 @@ setInterval(function () {
   updateClocks();
 }, 1000);
 
-// ---------- NEW: the computer player ----------
+// ---------- The computer player ----------
 
 // How many points each piece is worth
 const pieceValues = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
@@ -404,31 +378,22 @@ function minimax(depth, alpha, beta, whiteToMove) {
     return 0;
   }
 
-  if (whiteToMove) {
-    let best = -Infinity;
-    for (const move of moves) {
-      const captured = makeMove(move);
-      const score = minimax(depth - 1, alpha, beta, false);
-      undoMove(move, captured);
+  let best = whiteToMove ? -Infinity : Infinity;
+  for (const move of moves) {
+    const captured = makeMove(move);
+    const score = minimax(depth - 1, alpha, beta, !whiteToMove);
+    undoMove(move, captured);
 
+    if (whiteToMove) {
       best = Math.max(best, score);
       alpha = Math.max(alpha, best);
-      if (beta <= alpha) break; // this branch can't matter, skip the rest
-    }
-    return best;
-  } else {
-    let best = Infinity;
-    for (const move of moves) {
-      const captured = makeMove(move);
-      const score = minimax(depth - 1, alpha, beta, true);
-      undoMove(move, captured);
-
+    } else {
       best = Math.min(best, score);
       beta = Math.min(beta, best);
-      if (beta <= alpha) break;
     }
-    return best;
+    if (beta <= alpha) break; // this branch can't matter, skip the rest
   }
+  return best;
 }
 
 // Try every move, keep the best one (random choice between equal moves)
@@ -464,14 +429,60 @@ function isAiTurn() {
 function maybeAiMove() {
   if (!isAiTurn()) return;
 
-  // Wait a moment so the screen can update ("thinking...") before the search
-  setTimeout(function () {
+  // Wait a moment so the screen can update ("thinking...")
+  setTimeout(async function () {
     if (!isAiTurn()) return; // the situation may have changed
-    const move = chooseBestMove(whiteTurn, aiDepth);
-    if (move) {
+    const before = JSON.stringify(position);
+    const move = modeSelect.value === "agent"
+      ? await askAgent()
+      : chooseBestMove(whiteTurn, aiDepth);
+
+    // Ignore the answer if the game changed while we were waiting
+    if (move && isAiTurn() && before === JSON.stringify(position)) {
       playMove(move.fromRow, move.fromCol, move.toRow, move.toCol);
     }
   }, 300);
+}
+
+// ---------- AI agent ----------
+
+modeSelect.add(new Option("Vs AI Agent (you are White)", "agent"));
+
+const agentBox = document.createElement("p");
+clockWhite.after(agentBox); // shows why the agent chose its move
+
+// Turns a move into text like "e7e5"
+function moveName(m) {
+  const files = "abcdefgh";
+  return files[m.fromCol] + (8 - m.fromRow) + files[m.toCol] + (8 - m.toRow);
+}
+
+async function askAgent() {
+  const moves = getAllLegalMoves(whiteTurn);
+  agentBox.textContent = "Agent is thinking...";
+
+  try {
+    const response = await fetch("/api/agent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        board: position,
+        turn: whiteTurn ? "white" : "black",
+        legalMoves: moves.map(moveName),
+      }),
+    });
+    const answer = await response.json();
+    const move = moves.find((m) => moveName(m) === answer.move);
+    if (move) {
+      agentBox.textContent = "Agent played " + answer.move + ": " + answer.reason;
+      return move;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+
+  agentBox.textContent = "Agent unavailable, so the computer moved instead.";
+  return chooseBestMove(whiteTurn, aiDepth);
 }
 
 // ---------- Drawing and clicking ----------
@@ -562,7 +573,7 @@ function handleClick(row, col) {
 // ---------- Menus ----------
 
 modeSelect.addEventListener("change", function () {
-  vsComputer = modeSelect.value === "computer";
+  vsComputer = modeSelect.value === "computer" || modeSelect.value === "agent";
   selected = null;
   drawBoard();
   maybeAiMove();
